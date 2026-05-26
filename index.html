@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="lv">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Investīciju & Klikera Simulators</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+
+        <aside class="sidebar">
+            <h1 class="logo">InvestKlik</h1>
+            <div class="balance-box">
+                <span>Balanss:</span>
+                <span id="balance">0</span> €
+            </div>
+
+            <div class="day-box">
+                <span>Diena:</span>
+                <span id="day">1</span>
+            </div>
+
+            <div class="clicker-box">
+                <h2>Naudas klikers</h2>
+                <button id="click-button">Klikšķini +<span id="click-value">1</span> €</button>
+                <p>Nauda par klikšķi: <span id="per-click">1</span> €</p>
+            </div>
+
+            <div class="upgrades-box">
+                <h3>Uzlabojumi</h3>
+                <ul id="upgrades-list">
+                </ul>
+            </div>
+
+            <div class="passive-box">
+                <h3>Pasīvā peļņa</h3>
+                <p>Darbs: <span id="job-level">0</span>. līmenis</p>
+                <p>Pasīvā peļņa ik pēc 7 dienām: <span id="job-income">0</span> €</p>
+                <button id="buy-job">Nopirkt darbu (500 €)</button>
+            </div>
+
+            <div class="assets-box">
+                <h3>Īpašumi</h3>
+                <div class="asset">
+                    <h4>Māja</h4>
+                    <p>Līmenis: <span id="house-level">0</span></p>
+                    <p>Nākamais līmenis: <span id="house-cost">1000</span> €</p>
+                    <button id="upgrade-house">Uzlabot māju</button>
+                </div>
+                <div class="asset">
+                    <h4>Mašīna</h4>
+                    <p>Līmenis: <span id="car-level">0</span></p>
+                    <p>Nākamais līmenis: <span id="car-cost">800</span> €</p>
+                    <button id="upgrade-car">Uzlabot mašīnu</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Investīcijas, diagramma, mērķi -->
+        <main class="main-content">
+            <section class="investments-section">
+                <header class="invest-header">
+                    <div>
+                        <h2>Investīcijas</h2>
+                        <p>Izvēlies aktīvu un tirgo ar pogām “Pirkt” un “Pārdot”.</p>
+                    </div>
+                    <div class="investment-select">
+                        <label for="investment-select">Aktīvs:</label>
+                        <select id="investment-select">
+
+                        </select>
+                    </div>
+                </header>
+
+                <div class="chart-container">
+                    <canvas id="price-chart"></canvas>
+                </div>
+
+                <div class="trade-panel">
+                    <div class="trade-info">
+                        <p>Aktuālā cena: <span id="current-price">0</span> €</p>
+                        <p>Tev piederošās vienības: <span id="owned-units">0</span></p>
+                    </div>
+                    <div class="trade-actions">
+                        <button id="buy-button">Pirkt</button>
+                        <button id="sell-button">Pārdot</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="goals-section">
+                <h2>Mērķi un rēķini</h2>
+                <p>Rēķini jāmaksā ik pēc 14 dienām. Ja nav naudas, tu “atpaliec” no mērķiem.</p>
+                <div class="bills-list" id="bills-list">
+
+                </div>
+                <div class="goals-summary">
+                    <p>Nākamā rēķinu diena: <span id="next-bill-day">14</span></p>
+                    <p>Neapmaksāti rēķini: <span id="unpaid-bills">0</span></p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
