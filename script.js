@@ -1,97 +1,33 @@
 let balance = 0;
-
 let currentDay = 1;
-let nextBillDay = 14; 
-let nextJobPayoutDay = 7; 
+let nextBillDay = 14;
+let nextJobPayoutDay = 7;
+
 let moneyPerClick = 1;
 
-// Uzlabojumi
 const upgrades = [
-    {
-        id: "better-mouse",
-        name: "Labāka pele",
-        desc: "+1 € par klikšķi",
-        baseCost: 50,
-        level: 0,
-        clickBonus: 1
-    },
-    {
-        id: "ergonomic-chair",
-        name: "Ergonomisks krēsls",
-        desc: "+2 € par klikšķi",
-        baseCost: 150,
-        level: 0,
-        clickBonus: 2
-    },
-    {
-        id: "dual-monitor",
-        name: "Divi monitori",
-        desc: "+4 € par klikšķi",
-        baseCost: 400,
-        level: 0,
-        clickBonus: 4
-    },
-    {
-        id: "coffee-machine",
-        name: "Kafijas aparāts",
-        desc: "+6 € par klikšķi",
-        baseCost: 800,
-        level: 0,
-        clickBonus: 6
-    },
-    {
-        id: "assistant-bot",
-        name: "Asistenta bots",
-        desc: "+10 € par klikšķi",
-        baseCost: 1500,
-        level: 0,
-        clickBonus: 10
-    }
+    { id: "better-mouse", name: "Labāka pele", desc: "+1 € par klikšķi", baseCost: 50, level: 0, clickBonus: 1 },
+    { id: "ergonomic-chair", name: "Ergonomisks krēsls", desc: "+2 € par klikšķi", baseCost: 150, level: 0, clickBonus: 2 },
+    { id: "dual-monitor", name: "Divi monitori", desc: "+4 € par klikšķi", baseCost: 400, level: 0, clickBonus: 4 },
+    { id: "coffee-machine", name: "Kafijas aparāts", desc: "+6 € par klikšķi", baseCost: 800, level: 0, clickBonus: 6 },
+    { id: "assistant-bot", name: "Asistenta bots", desc: "+10 € par klikšķi", baseCost: 1500, level: 0, clickBonus: 10 }
 ];
 
-// Darbs (pasīvā peļņa)
 let jobLevel = 0;
 let jobIncome = 0;
 
-// Īpašumi
 let houseLevel = 0;
 let houseBaseCost = 1000;
 let carLevel = 0;
 let carBaseCost = 800;
 
-// Investīciju aktīvi
 const investments = [
-    {
-        id: "etf-basic",
-        name: "ETF - Stabilais",
-        basePrice: 50,
-        volatility: 4,
-        history: []
-    },
-    {
-        id: "stock-tech",
-        name: "Tehnoloģiju akcija",
-        basePrice: 120,
-        volatility: 8,
-        history: []
-    },
-    {
-        id: "crypto-mid",
-        name: "Kripto (vidējs risks)",
-        basePrice: 300,
-        volatility: 15,
-        history: []
-    },
-    {
-        id: "real-estate-fund",
-        name: "Nekustamā īpašuma fonds",
-        basePrice: 500,
-        volatility: 6,
-        history: []
-    }
+    { id: "etf-basic", name: "ETF - Stabilais", basePrice: 50, volatility: 4, history: [] },
+    { id: "stock-tech", name: "Tehnoloģiju akcija", basePrice: 120, volatility: 8, history: [] },
+    { id: "crypto-mid", name: "Kripto (vidējs risks)", basePrice: 300, volatility: 15, history: [] },
+    { id: "real-estate-fund", name: "Nekustamā īpašuma fonds", basePrice: 500, volatility: 6, history: [] }
 ];
 
-// Piederošās vienības
 const ownedUnits = {
     "etf-basic": 0,
     "stock-tech": 0,
@@ -99,7 +35,6 @@ const ownedUnits = {
     "real-estate-fund": 0
 };
 
-// Rēķini
 const bills = [
     { id: "rent", name: "Dzīvokļa īre", amount: 400, lastPaidDay: 0 },
     { id: "electricity", name: "Elektrība", amount: 80, lastPaidDay: 0 },
@@ -110,16 +45,13 @@ const bills = [
 ];
 
 let unpaidBillsCount = 0;
+let currentInvestmentId = "etf-basic";
 
-// Aktīvais investīciju instruments
-let currentInvestmentId = investments[0].id;
-
-// Diagrammas konteksts
 let chartCanvas;
 let chartCtx;
 
 // ==========================
-// SAGLABĀŠANA localStorage
+// SAGLABĀŠANA
 // ==========================
 
 function saveGame() {
@@ -129,30 +61,20 @@ function saveGame() {
         nextBillDay,
         nextJobPayoutDay,
         moneyPerClick,
-        upgrades: upgrades.map(u => ({ id: u.id, level: u.level })),
+        upgrades,
         jobLevel,
         jobIncome,
         houseLevel,
         carLevel,
         ownedUnits,
-        investments: investments.map(inv => ({
-            id: inv.id,
-            history: inv.history
-        })),
-        bills: bills.map(b => ({
-            id: b.id,
-            lastPaidDay: b.lastPaidDay
-        })),
+        investments,
+        bills,
         unpaidBillsCount,
         currentInvestmentId
     };
 
     localStorage.setItem("investKlikSave", JSON.stringify(saveData));
 }
-
-// ==========================
-// IELĀDE no localStorage
-// ==========================
 
 function loadGame() {
     const data = localStorage.getItem("investKlikSave");
@@ -161,47 +83,28 @@ function loadGame() {
     try {
         const save = JSON.parse(data);
 
-        balance = save.balance ?? balance;
-        currentDay = save.currentDay ?? currentDay;
-        nextBillDay = save.nextBillDay ?? nextBillDay;
-        nextJobPayoutDay = save.nextJobPayoutDay ?? nextJobPayoutDay;
-        moneyPerClick = save.moneyPerClick ?? moneyPerClick;
+        balance = save.balance;
+        currentDay = save.currentDay;
+        nextBillDay = save.nextBillDay;
+        nextJobPayoutDay = save.nextJobPayoutDay;
+        moneyPerClick = save.moneyPerClick;
 
-        if (save.upgrades) {
-            save.upgrades.forEach(savedUpg => {
-                const localUpg = upgrades.find(u => u.id === savedUpg.id);
-                if (localUpg) localUpg.level = savedUpg.level;
-            });
-        }
+        save.upgrades.forEach((u, i) => upgrades[i].level = u.level);
 
-        jobLevel = save.jobLevel ?? jobLevel;
-        jobIncome = save.jobIncome ?? jobIncome;
+        jobLevel = save.jobLevel;
+        jobIncome = save.jobIncome;
 
-        houseLevel = save.houseLevel ?? houseLevel;
-        carLevel = save.carLevel ?? carLevel;
+        houseLevel = save.houseLevel;
+        carLevel = save.carLevel;
 
-        if (save.ownedUnits) {
-            Object.keys(ownedUnits).forEach(key => {
-                ownedUnits[key] = save.ownedUnits[key] ?? 0;
-            });
-        }
+        Object.keys(ownedUnits).forEach(k => ownedUnits[k] = save.ownedUnits[k]);
 
-        if (save.investments) {
-            save.investments.forEach(savedInv => {
-                const localInv = investments.find(i => i.id === savedInv.id);
-                if (localInv) localInv.history = savedInv.history;
-            });
-        }
+        save.investments.forEach((inv, i) => investments[i].history = inv.history);
 
-        if (save.bills) {
-            save.bills.forEach(savedBill => {
-                const localBill = bills.find(b => b.id === savedBill.id);
-                if (localBill) localBill.lastPaidDay = savedBill.lastPaidDay;
-            });
-        }
+        save.bills.forEach((b, i) => bills[i].lastPaidDay = b.lastPaidDay);
 
-        unpaidBillsCount = save.unpaidBillsCount ?? unpaidBillsCount;
-        currentInvestmentId = save.currentInvestmentId ?? currentInvestmentId;
+        unpaidBillsCount = save.unpaidBillsCount;
+        currentInvestmentId = save.currentInvestmentId;
 
     } catch (e) {
         console.error("Kļūda ielādējot saglabājumu:", e);
@@ -209,18 +112,18 @@ function loadGame() {
 }
 
 // ==========================
-// Restartēšana
+// RESTARTĒŠANA
 // ==========================
 
 function resetGame() {
-    if (!confirm("Vai tiešām vēlies restartēt progresu? To nevarēs atsaukt!")) return;
+    if (!confirm("Vai tiešām vēlies dzēst VISU progresu?")) return;
 
     localStorage.removeItem("investKlikSave");
     location.reload();
 }
 
 // ==========================
-// UI atjaunošana
+// UI FUNKCIJAS
 // ==========================
 
 function updateBalanceUI() {
@@ -239,14 +142,14 @@ function updateClickerUI() {
 
 function updateJobUI() {
     document.getElementById("job-level").textContent = jobLevel;
-    document.getElementById("job-income").textContent = jobIncome.toFixed(0);
+    document.getElementById("job-income").textContent = jobIncome;
 }
 
 function updateAssetsUI() {
     document.getElementById("house-level").textContent = houseLevel;
-    document.getElementById("house-cost").textContent = getHouseCost().toFixed(0);
+    document.getElementById("house-cost").textContent = getHouseCost();
     document.getElementById("car-level").textContent = carLevel;
-    document.getElementById("car-cost").textContent = getCarCost().toFixed(0);
+    document.getElementById("car-cost").textContent = getCarCost();
 }
 
 function updateUnpaidBillsUI() {
@@ -254,7 +157,7 @@ function updateUnpaidBillsUI() {
 }
 
 // ==========================
-// Uzlabojumi
+// UZLABOJUMI
 // ==========================
 
 function renderUpgrades() {
@@ -265,116 +168,98 @@ function renderUpgrades() {
         const li = document.createElement("li");
         li.className = "upgrade-item";
 
-        const infoDiv = document.createElement("div");
-        infoDiv.className = "upgrade-item-info";
+        li.innerHTML = `
+            <div class="upgrade-item-info">
+                <span class="upgrade-item-title">${upg.name} (Līmenis ${upg.level})</span>
+                <span class="upgrade-item-desc">${upg.desc} | Cena: ${getUpgradeCost(upg)} €</span>
+            </div>
+            <button>Pirkt</button>
+        `;
 
-        const title = document.createElement("span");
-        title.className = "upgrade-item-title";
-        title.textContent = `${upg.name} (Līmenis ${upg.level})`;
+        li.querySelector("button").addEventListener("click", () => buyUpgrade(upg.id));
 
-        const desc = document.createElement("span");
-        desc.className = "upgrade-item-desc";
-        const cost = getUpgradeCost(upg);
-        desc.textContent = `${upg.desc} | Cena: ${cost.toFixed(0)} €`;
-
-        infoDiv.appendChild(title);
-        infoDiv.appendChild(desc);
-
-        const btn = document.createElement("button");
-        btn.textContent = "Pirkt";
-        btn.addEventListener("click", () => buyUpgrade(upg.id));
-
-        li.appendChild(infoDiv);
-        li.appendChild(btn);
         list.appendChild(li);
     });
 }
 
-function getUpgradeCost(upgrade) {
-    return upgrade.baseCost * (1 + upgrade.level * 0.6);
+function getUpgradeCost(upg) {
+    return Math.floor(upg.baseCost * (1 + upg.level * 0.6));
 }
 
-function buyUpgrade(upgradeId) {
-    const upg = upgrades.find(u => u.id === upgradeId);
-    if (!upg) return;
-
+function buyUpgrade(id) {
+    const upg = upgrades.find(u => u.id === id);
     const cost = getUpgradeCost(upg);
-    if (balance >= cost) {
-        balance -= cost;
-        upg.level += 1;
-        moneyPerClick += upg.clickBonus;
-        updateBalanceUI();
-        updateClickerUI();
-        renderUpgrades();
-        saveGame();
-    } else {
-        alert("Nepietiek līdzekļu uzlabojumam!");
-    }
+
+    if (balance < cost) return alert("Nepietiek naudas!");
+
+    balance -= cost;
+    upg.level++;
+    moneyPerClick += upg.clickBonus;
+
+    updateBalanceUI();
+    updateClickerUI();
+    renderUpgrades();
+    saveGame();
 }
 
 // ==========================
-// Darbs un īpašumi
+// DARBS UN ĪPAŠUMI
 // ==========================
 
 function buyJob() {
-    if (jobLevel === 0) {
-        const cost = 500;
-        if (balance >= cost) {
-            balance -= cost;
-            jobLevel = 1;
-            jobIncome = 200;
-            updateBalanceUI();
-            updateJobUI();
-            saveGame();
-        } else {
-            alert("Nepietiek naudas, lai iegūtu darbu!");
-        }
-    } else {
-        alert("Darbs jau ir!");
-    }
+    if (jobLevel > 0) return alert("Darbs jau ir!");
+
+    if (balance < 500) return alert("Nepietiek naudas!");
+
+    balance -= 500;
+    jobLevel = 1;
+    jobIncome = 200;
+
+    updateBalanceUI();
+    updateJobUI();
+    saveGame();
 }
 
 function getHouseCost() {
-    return houseBaseCost * (1 + houseLevel * 0.8);
+    return Math.floor(houseBaseCost * (1 + houseLevel * 0.8));
 }
 
 function getCarCost() {
-    return carBaseCost * (1 + carLevel * 0.7);
+    return Math.floor(carBaseCost * (1 + carLevel * 0.7));
 }
 
 function upgradeHouse() {
     const cost = getHouseCost();
-    if (balance >= cost) {
-        balance -= cost;
-        houseLevel += 1;
-        updateBalanceUI();
-        updateAssetsUI();
-        saveGame();
-    } else {
-        alert("Nepietiek naudas mājas uzlabošanai!");
-    }
+    if (balance < cost) return alert("Nepietiek naudas!");
+
+    balance -= cost;
+    houseLevel++;
+
+    updateBalanceUI();
+    updateAssetsUI();
+    saveGame();
 }
 
 function upgradeCar() {
     const cost = getCarCost();
-    if (balance >= cost) {
-        balance -= cost;
-        carLevel += 1;
-        updateBalanceUI();
-        updateAssetsUI();
-        saveGame();
-    } else {
-        alert("Nepietiek naudas mašīnas uzlabošanai!");
-    }
+    if (balance < cost) return alert("Nepietiek naudas!");
+
+    balance -= cost;
+    carLevel++;
+
+    updateBalanceUI();
+    updateAssetsUI();
+    saveGame();
 }
 
 // ==========================
-// Investīcijas
+// INVESTĪCIJAS
 // ==========================
 
 function initInvestmentHistory() {
     investments.forEach(inv => {
         if (inv.history.length > 0) return;
+
         let price = inv.basePrice;
         for (let i = 0; i < 30; i++) {
             price = getNextPrice(price, inv.volatility);
@@ -383,67 +268,70 @@ function initInvestmentHistory() {
     });
 }
 
-function getNextPrice(currentPrice, volatility) {
-    const change = (Math.random() - 0.5) * volatility;
-    let newPrice = currentPrice + change;
-    if (newPrice < 5) newPrice = 5;
-    return newPrice;
+function getNextPrice(price, vol) {
+    const change = (Math.random() - 0.5) * vol;
+    return Math.max(5, price + change);
 }
 
 function renderInvestmentSelect() {
-    const select = document.getElementById("investment-select");
-    select.innerHTML = "";
+    const sel = document.getElementById("investment-select");
+    sel.innerHTML = "";
+
     investments.forEach(inv => {
         const opt = document.createElement("option");
         opt.value = inv.id;
         opt.textContent = inv.name;
-        select.appendChild(opt);
+        sel.appendChild(opt);
     });
-    select.value = currentInvestmentId;
+
+    sel.value = currentInvestmentId;
 }
 
 function getCurrentInvestment() {
-    return investments.find(inv => inv.id === currentInvestmentId);
+    return investments.find(i => i.id === currentInvestmentId);
 }
 
 function updateTradeInfoUI() {
     const inv = getCurrentInvestment();
-    const currentPrice = inv.history[inv.history.length - 1];
-    document.getElementById("current-price").textContent = currentPrice.toFixed(2);
-    document.getElementById("owned-units").textContent = ownedUnits[inv.id].toFixed(2);
+    const price = inv.history[inv.history.length - 1];
+
+    document.getElementById("current-price").textContent = price.toFixed(2);
+    document.getElementById("owned-units").textContent = ownedUnits[inv.id];
 }
 
 function buyCurrentInvestment() {
     const inv = getCurrentInvestment();
     const price = inv.history[inv.history.length - 1];
-    if (balance >= price) {
-        balance -= price;
-        ownedUnits[inv.id] += 1;
-        updateBalanceUI();
-        updateTradeInfoUI();
-        saveGame();
-    } else {
-        alert("Nepietiek naudas!");
-    }
+
+    if (balance < price) return alert("Nepietiek naudas!");
+
+    balance -= price;
+    ownedUnits[inv.id]++;
+
+    updateBalanceUI();
+    updateTradeInfoUI();
+    saveGame();
 }
 
 function sellCurrentInvestment() {
     const inv = getCurrentInvestment();
-    if (ownedUnits[inv.id] > 0) {
-        const price = inv.history[inv.history.length - 1];
-        ownedUnits[inv.id] -= 1;
-        balance += price;
-        updateBalanceUI();
-        updateTradeInfoUI();
-        saveGame();
-    } else {
-        alert("Tev nepieder šī aktīva vienības!");
-    }
+
+    if (ownedUnits[inv.id] <= 0) return alert("Tev nepieder vienības!");
+
+    const price = inv.history[inv.history.length - 1];
+
+    ownedUnits[inv.id]--;
+    balance += price;
+
+    updateBalanceUI();
+    updateTradeInfoUI();
+    saveGame();
 }
 
 function drawChart() {
     const inv = getCurrentInvestment();
     const data = inv.history;
+
     const ctx = chartCtx;
     const canvas = chartCanvas;
 
@@ -452,32 +340,21 @@ function drawChart() {
     ctx.fillStyle = "#050505";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    if (data.length < 2) return;
+    const min = Math.min(...data);
+    const max = Math.max(...data);
 
-    const minPrice = Math.min(...data);
-    const maxPrice = Math.max(...data);
-
-    const padding = 20;
-    const w = canvas.width - padding * 2;
-    const h = canvas.height - padding * 2;
-
-    ctx.strokeStyle = "#222";
-    ctx.beginPath();
-    ctx.moveTo(padding, padding);
-    ctx.lineTo(padding, canvas.height - padding);
-    ctx.lineTo(canvas.width - padding, canvas.height - padding);
-    ctx.stroke();
+    const pad = 20;
+    const w = canvas.width - pad * 2;
+    const h = canvas.height - pad * 2;
 
     ctx.strokeStyle = "#d4af37";
-    ctx.lineWidth = 2;
     ctx.beginPath();
 
-    data.forEach((price, index) => {
-        const x = padding + (index / (data.length - 1)) * w;
-        const normalized = (price - minPrice) / (maxPrice - minPrice || 1);
-        const y = canvas.height - padding - normalized * h;
+    data.forEach((p, i) => {
+        const x = pad + (i / (data.length - 1)) * w;
+        const y = canvas.height - pad - ((p - min) / (max - min)) * h;
 
-        if (index === 0) ctx.moveTo(x, y);
+        if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
     });
 
@@ -486,92 +363,79 @@ function drawChart() {
 
 function tickPrice() {
     const inv = getCurrentInvestment();
-    const lastPrice = inv.history[inv.history.length - 1];
-    const newPrice = getNextPrice(lastPrice, inv.volatility);
-    inv.history.push(newPrice);
+    const last = inv.history[inv.history.length - 1];
+    const next = getNextPrice(last, inv.volatility);
+
+    inv.history.push(next);
     if (inv.history.length > 60) inv.history.shift();
+
     updateTradeInfoUI();
     drawChart();
     saveGame();
 }
 
 // ==========================
-// Rēķini
+// RĒĶINI
 // ==========================
 
 function renderBills() {
-    const container = document.getElementById("bills-list");
-    container.innerHTML = "";
+    const box = document.getElementById("bills-list");
+    box.innerHTML = "";
 
-    bills.forEach(bill => {
+    bills.forEach(b => {
         const card = document.createElement("div");
         card.className = "bill-card";
 
-        const title = document.createElement("div");
-        title.className = "bill-title";
-        title.textContent = bill.name;
+        const paid = currentDay - b.lastPaidDay <= 14;
 
-        const amount = document.createElement("div");
-        amount.className = "bill-amount";
-        amount.textContent = `${bill.amount} €`;
+        card.innerHTML = `
+            <div class="bill-title">${b.name}</div>
+            <div class="bill-amount">${b.amount} €</div>
+            <div class="bill-status ${paid ? "paid" : "unpaid"}">
+                ${paid ? "Apmaksāts" : "Nav apmaksāts"}
+            </div>
+        `;
 
-        const status = document.createElement("div");
-        status.className = "bill-status";
-
-        const daysSincePaid = currentDay - bill.lastPaidDay;
-        const isPaidThisPeriod = daysSincePaid <= 14;
-
-        if (isPaidThisPeriod) {
-            status.textContent = "Apmaksāts šajā periodā";
-            status.classList.add("paid");
-        } else {
-            status.textContent = "Nav apmaksāts šajā periodā";
-            status.classList.add("unpaid");
-        }
-
-        card.appendChild(title);
-        card.appendChild(amount);
-        card.appendChild(status);
-        container.appendChild(card);
+        box.appendChild(card);
     });
 }
 
 function payBillsIfDue() {
-    if (currentDay >= nextBillDay) {
-        let totalBills = bills.reduce((sum, b) => sum + b.amount, 0);
+    if (currentDay < nextBillDay) return;
 
-        if (balance >= totalBills) {
-            balance -= totalBills;
-            bills.forEach(bill => bill.lastPaidDay = currentDay);
-            unpaidBillsCount = 0;
-            alert("Rēķini apmaksāti!");
-        } else {
-            unpaidBillsCount += 1;
-            alert("Nepietiek naudas rēķinu apmaksai!");
-        }
+    const total = bills.reduce((s, b) => s + b.amount, 0);
 
-        nextBillDay += 14;
-        updateBalanceUI();
-        updateUnpaidBillsUI();
-        renderBills();
-        saveGame();
+    if (balance >= total) {
+        balance -= total;
+        bills.forEach(b => b.lastPaidDay = currentDay);
+        unpaidBillsCount = 0;
+        alert("Rēķini apmaksāti!");
+    } else {
+        unpaidBillsCount++;
+        alert("Nepietiek naudas rēķiniem!");
     }
+
+    nextBillDay += 14;
+
+    updateBalanceUI();
+    updateUnpaidBillsUI();
+    renderBills();
+    saveGame();
 }
 
 // ==========================
-// Laika plūsma
+// DIENAS PLŪSMA
 // ==========================
 
 const DAY_DURATION_MS = 45000;
 
 function tickDay() {
-    currentDay += 1;
+    currentDay++;
 
     if (jobLevel > 0 && currentDay >= nextJobPayoutDay) {
         balance += jobIncome;
         nextJobPayoutDay += 7;
-        updateBalanceUI();
-        alert(`Tu saņēmi ${jobIncome} € pasīvo ienākumu!`);
+        alert(`Saņemti ${jobIncome} € pasīvie ienākumi!`);
     }
 
     payBillsIfDue();
@@ -582,9 +446,60 @@ function tickDay() {
 }
 
 // ==========================
-// Klikers
+// KLIKERS
 // ==========================
 
 function handleClick() {
     balance += moneyPerClick;
+    updateBalanceUI();
+    saveGame();
 }
+
+// ==========================
+// INIT
+// ==========================
+
+function init() {
+    loadGame();
+
+    chartCanvas = document.getElementById("price-chart");
+    chartCtx = chartCanvas.getContext("2d");
+
+    chartCanvas.width = chartCanvas.clientWidth;
+    chartCanvas.height = chartCanvas.clientHeight;
+
+    initInvestmentHistory();
+    renderInvestmentSelect();
+    renderUpgrades();
+    renderBills();
+
+    updateBalanceUI();
+    updateDayUI();
+    updateClickerUI();
+    updateJobUI();
+    updateAssetsUI();
+    updateUnpaidBillsUI();
+    updateTradeInfoUI();
+    drawChart();
+
+    document.getElementById("click-button").addEventListener("click", handleClick);
+    document.getElementById("buy-job").addEventListener("click", buyJob);
+    document.getElementById("upgrade-house").addEventListener("click", upgradeHouse);
+    document.getElementById("upgrade-car").addEventListener("click", upgradeCar);
+    document.getElementById("investment-select").addEventListener("change", e => {
+        currentInvestmentId = e.target.value;
+        updateTradeInfoUI();
+        drawChart();
+        saveGame();
+    });
+    document.getElementById("buy-button").addEventListener("click", buyCurrentInvestment);
+    document.getElementById("sell-button").addEventListener("click", sellCurrentInvestment);
+
+    const resetBtn = document.getElementById("reset-game");
+    if (resetBtn) resetBtn.addEventListener("click", resetGame);
+
+    setInterval(tickPrice, 1500);
+    setInterval(tickDay, DAY_DURATION_MS);
+}
+
+window.addEventListener("load", init);
