@@ -427,7 +427,7 @@ function payBillsIfDue() {
 // DIENAS PLŪSMA
 // ==========================
 
-const DAY_DURATION_MS = 45000;
+const DAY_DURATION_MS = 32000;
 
 function tickDay() {
     currentDay++;
